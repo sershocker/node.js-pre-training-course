@@ -1,6 +1,7 @@
-const fs = require("fs");
-const fsPromises = require("fs").promises;
+const fs = require("fs/promises");
+const fsCallback = require("fs");
 const util = require("util");
+const path = require("path");
 
 /**
  * Event Loop Analysis and Async Debugging
@@ -12,19 +13,31 @@ const util = require("util");
  * @returns {object} Analysis of execution order
  */
 function analyzeEventLoop() {
-  // TODO: Implement event loop analysis
-  // 1. Create examples showing each event loop phase
-  // 2. Demonstrate microtask vs macrotask priority
-  // 3. Show execution order with detailed logging
-  // 4. Return analysis object with explanations
-
   const analysis = {
-    phases: [],
-    executionOrder: [],
-    explanations: [],
+    phases: ["Timers", "Pending", "Idle", "Poll", "Check", "Close"],
+    executionOrder: [
+      "Sync code",
+      "Microtask.nextTick",
+      "Microtask.promise",
+      "Timers",
+      "Pending",
+      "Idle",
+      "Poll",
+      "Check",
+      "Close",
+    ],
+    explanations: [
+      "Sync phase running first, before event loop",
+      "Microtasks running after every phase and between macrotasks, nextTick() queue have priority over promise() queue",
+      "Timers phase (setInterval() and setTimeout()) is first phase in Event loop, running all expired timers",
+      "Pending Callbacks phase running system callbacks",
+      "Idle phase running system node.js phases",
+      "Poll phase wait for finishing input/output operations, requests and writing/reading",
+      "Check phase running setImmediate() macrotasks",
+      "Close phase running close operations (socket.on('close', ...)",
+    ],
   };
 
-  console.log("Event loop analysis not implemented yet");
   return analysis;
 }
 
@@ -34,17 +47,33 @@ function analyzeEventLoop() {
  * @returns {array} Predicted execution order
  */
 function predictExecutionOrder(snippet) {
-  // TODO: Implement execution order prediction
-  // 1. Analyze the provided code snippets
-  // 2. Apply event loop phase rules
-  // 3. Consider microtask priority
-  // 4. Return predicted order with explanations
-
   const predictions = {
     snippet1: [
       // Basic event loop snippet predictions
+      logWithPhase("Start", "sync"),
+      logWithPhase("End", "sync"),
+      logWithPhase("Next Tick 1", "Microtask"),
+      logWithPhase("Next Tick 2", "Microtask"),
+      logWithPhase("Promise 1", "Microtask"),
+      logWithPhase("Promise 2", "Microtask"),
+      logWithPhase("Timer 1", "Timers"),
+      logWithPhase("Timer 2", "Timers"),
+      logWithPhase("Immediate 1", "check"),
+      logWithPhase("Immediate 2", "check"),
     ],
     snippet2: [
+      logWithPhase("=== Start ===", "sync"),
+      logWithPhase("=== End ===", "sync"),
+      logWithPhase("NextTick", "Microtask"),
+      logWithPhase("Nested NextTick", "Microtask"),
+      logWithPhase("Timer", "Timers"),
+      logWithPhase("NextTick in Timer", "Microtask"),
+      logWithPhase("fs.readFile", "Poll"),
+      logWithPhase("NextTick in readFile", "Microtask"),
+      logWithPhase("Immediate", "Check"),
+      logWithPhase("NextTick in Immediate", "Microtask"),
+      logWithPhase("Immediate in readFile", "Check"),
+      logWithPhase("Timer in readFile", "Timers"),
       // File system operations snippet predictions
     ],
   };
@@ -57,19 +86,15 @@ function predictExecutionOrder(snippet) {
  * @returns {Promise} Promise that resolves when files are processed
  */
 async function fixRaceCondition() {
-  // TODO: Fix the race condition in file processing
-  // Issues to fix:
-  // 1. Race condition in file processing
-  // 2. Incorrect error handling
-  // 3. Missing await keywords
-  // 4. Array index might be wrong due to closure
-
   const files = ["file1.txt", "file2.txt", "file3.txt"];
-
   try {
-    // Implementation goes here
-    console.log("Race condition fix not implemented yet");
-    return [];
+    const promises = files.map((file) => {
+      if (typeof file !== "string") throw new Error("Incorrect filename");
+      const fullPath = path.join(__dirname, "test-data", file);
+      return fs.readFile(fullPath, "utf-8");
+    });
+    const raw = await Promise.all(promises);
+    return raw.map((value) => value.toUpperCase());
   } catch (error) {
     throw new Error(`Failed to process files: ${error.message}`);
   }
@@ -81,22 +106,26 @@ async function fixRaceCondition() {
  * @returns {Promise} Promise that resolves with processed user data
  */
 async function fixCallbackHell(userId) {
-  // TODO: Convert callback hell to async/await
-  // Issues to fix:
-  // 1. Callback hell structure
-  // 2. No error handling for JSON.parse
-  // 3. Repetitive error handling code
-  // 4. No file existence checking
-  // 5. Blocking operations
-
   try {
-    // Step 1: Read user file
-    // Step 2: Read user preferences
-    // Step 3: Read user activity
-    // Step 4: Combine data and write result
+    const userData = await fs.readFile(path.join(__dirname, "test-data", `user-${userId}.json`), "utf8");
+    const user = JSON.parse(userData);
+    const prefData = fs.readFile(path.join(__dirname, "test-data", `preferences-${user.id}.json`), "utf8");
+    const activityData = fs.readFile(path.join(__dirname, "test-data", `activity-${user.id}.json`), "utf8");
 
-    console.log("Callback hell fix not implemented yet");
-    return null;
+    const rawData = await Promise.all([prefData, activityData]);
+
+    const combinedData = {
+      user,
+      preferences: JSON.parse(rawData[0]),
+      activity: JSON.parse(rawData[1]),
+      processedAt: new Date(),
+    };
+    await fs.writeFile(
+      path.join(__dirname, "test-data", `processed-${userId}.json`),
+      JSON.stringify(combinedData, null, 2),
+    );
+
+    return combinedData;
   } catch (error) {
     throw new Error(`Failed to process user data: ${error.message}`);
   }
@@ -107,16 +136,26 @@ async function fixCallbackHell(userId) {
  * @returns {Promise} Promise that resolves when processing is complete
  */
 async function fixMixedAsync() {
-  // TODO: Fix mixed promises and callbacks
-  // Issues to fix:
-  // 1. Mixing promises and callbacks inconsistently
-  // 2. Nested async operations without proper chaining
-  // 3. Error handling inconsistencies
-  // 4. No proper async/await usage
-
   try {
     // Implementation goes here
-    console.log("Mixed async fix not implemented yet");
+    const input = path.join(__dirname, "test-data", `input.txt`);
+    const output = path.join(__dirname, "test-data", `output.txt`);
+
+    await fs.mkdir(path.dirname(input), { recursive: true });
+    await fs.writeFile(input, "Hello World!", { flag: "wx" }).catch((error) => {
+      if (error.code !== "EEXIST") throw error;
+    });
+
+    const rawData = await fs.readFile(input, "utf-8");
+    const data = rawData.toUpperCase();
+
+    await fs.writeFile(output, data);
+    console.log("File written successfully");
+
+    const verifyData = await fs.readFile(output, "utf-8");
+    console.log("Verification completed");
+    console.log("Data length:", verifyData.length);
+    return verifyData;
   } catch (error) {
     throw new Error(`Failed to process data: ${error.message}`);
   }
@@ -127,26 +166,50 @@ async function fixMixedAsync() {
  * @returns {Promise} Promise that resolves when demonstration is complete
  */
 async function demonstrateEventLoop() {
-  // TODO: Create comprehensive event loop demonstration
-  // 1. Show timers phase (setTimeout, setInterval)
-  // 2. Show pending callbacks phase
-  // 3. Show poll phase (I/O operations)
-  // 4. Show check phase (setImmediate)
-  // 5. Show close callbacks phase
-  // 6. Demonstrate microtask priority (nextTick, Promises)
+  return new Promise((resolve) => {
+    const stream = fsCallback.createReadStream(__filename);
 
-  console.log("Event loop demonstration not implemented yet");
+    logWithPhase("1", "sync");
+
+    setTimeout(() => {
+      logWithPhase("3", "Timers");
+    }, 0);
+
+    fsCallback.readFile("task-01.txt", () => {
+      logWithPhase("4", "Poll");
+      setTimeout(() => {
+        logWithPhase("8", "Timers");
+        resolve();
+      });
+    });
+
+    const prom = new Promise((resolve1) => {
+      resolve1(5);
+    });
+
+    stream.on("close", () => {
+      logWithPhase("9", "Close");
+    });
+
+    setImmediate(() => {
+      logWithPhase("5", "Check");
+      prom.then(() => {
+        logWithPhase("7", "Microtask");
+      });
+      process.nextTick(() => {
+        logWithPhase("6", "Microtask");
+      });
+    });
+
+    logWithPhase("2", "sync");
+
+    stream.destroy();
+  });
 }
-
 /**
  * Create test files for debugging exercises
  */
 async function createTestFiles() {
-  // TODO: Create test files for the exercises
-  // 1. Create sample user data files
-  // 2. Create input files for processing
-  // 3. Handle file creation errors gracefully
-
   const testData = {
     "user-123.json": {
       id: 123,
@@ -171,7 +234,16 @@ async function createTestFiles() {
 
   try {
     // Implementation goes here
-    console.log("Test files creation not implemented yet");
+    const absolutePath = path.join(__dirname, "test-data", "created-files");
+    console.log("+++++++++++++++++++++++++++++++ " + absolutePath);
+    fs.mkdir(absolutePath, { recursive: true });
+    for (const [key, value] of Object.entries(testData)) {
+      if (key.endsWith(".json") && typeof value === "object") {
+        await fs.writeFile(path.join(absolutePath, key), JSON.stringify(value, null, 2));
+      } else if (key.endsWith(".txt") && typeof value === "string") {
+        await fs.writeFile(path.join(absolutePath, key), value);
+      } else throw new Error("Incorrect filename");
+    }
   } catch (error) {
     console.error("Failed to create test files:", error.message);
   }
@@ -183,13 +255,50 @@ async function createTestFiles() {
  * @param {string} phase - Event loop phase
  */
 function logWithPhase(message, phase = "unknown") {
-  // TODO: Implement detailed logging
-  // 1. Add timestamp
-  // 2. Add event loop phase information
-  // 3. Add color coding for different phases
-  // 4. Format output for better readability
-
-  console.log(`[${phase}] ${message}`);
+  const now = new Date();
+  let color = "white";
+  let info = "";
+  const analysis = analyzeEventLoop();
+  switch (phase.toLowerCase()) {
+    case "sync":
+      color = "white";
+      info = analysis.explanations[0];
+      break;
+    case "microtask":
+      color = "magenta";
+      info = analysis.explanations[1];
+      break;
+    case "timers":
+      color = "red";
+      info = analysis.explanations[2];
+      break;
+    case "pending":
+      color = "cyan";
+      info = analysis.explanations[3];
+      break;
+    case "idle":
+      color = "yellow";
+      info = analysis.explanations[4];
+      break;
+    case "poll":
+      color = "green";
+      info = analysis.explanations[5];
+      break;
+    case "check":
+      color = "blue";
+      info = analysis.explanations[6];
+      break;
+    case "close":
+      color = "gray";
+      info = analysis.explanations[7];
+      break;
+    default:
+      info = "incorrect data";
+  }
+  console.log(
+    util.styleText(color, `[${phase}]`.padEnd(11) + `${message} - ${info}`.padEnd(80) + `\t\t${now.toISOString()}`),
+  );
+  return `[${phase}] ${message} - ${info} ${now.toISOString()}`;
 }
 
 // Export functions and data
@@ -205,7 +314,7 @@ module.exports = {
 };
 
 // Example usage (for testing):
-const isReadyToTest = false;
+const isReadyToTest = true;
 
 if (isReadyToTest) {
   async function runExamples() {

@@ -100,50 +100,27 @@ class StrictEventLoopTester {
 
     // Check that phases array contains actual event loop phases
     if (!Array.isArray(analysis.phases) || analysis.phases.length === 0) {
-      throw new Error(
-        "Analysis must include non-empty phases array with actual event loop phases"
-      );
+      throw new Error("Analysis must include non-empty phases array with actual event loop phases");
     }
 
     // Verify it contains known event loop phases
-    const expectedPhases = [
-      "timers",
-      "pending callbacks",
-      "poll",
-      "check",
-      "close callbacks",
-    ];
+    const expectedPhases = ["timers", "pending callbacks", "poll", "check", "close callbacks"];
     const hasValidPhases = expectedPhases.some((phase) =>
-      analysis.phases.some(
-        (p) =>
-          typeof p === "string" && p.toLowerCase().includes(phase.split(" ")[0])
-      )
+      analysis.phases.some((p) => typeof p === "string" && p.toLowerCase().includes(phase.split(" ")[0])),
     );
 
     if (!hasValidPhases) {
-      throw new Error(
-        "Analysis phases must include actual Node.js event loop phases (timers, poll, check, etc.)"
-      );
+      throw new Error("Analysis phases must include actual Node.js event loop phases (timers, poll, check, etc.)");
     }
 
     // Check execution order is populated
-    if (
-      !Array.isArray(analysis.executionOrder) ||
-      analysis.executionOrder.length === 0
-    ) {
-      throw new Error(
-        "Analysis must include non-empty executionOrder array showing actual execution sequence"
-      );
+    if (!Array.isArray(analysis.executionOrder) || analysis.executionOrder.length === 0) {
+      throw new Error("Analysis must include non-empty executionOrder array showing actual execution sequence");
     }
 
     // Check explanations exist
-    if (
-      !Array.isArray(analysis.explanations) ||
-      analysis.explanations.length === 0
-    ) {
-      throw new Error(
-        "Analysis must include non-empty explanations array with actual explanations"
-      );
+    if (!Array.isArray(analysis.explanations) || analysis.explanations.length === 0) {
+      throw new Error("Analysis must include non-empty explanations array with actual explanations");
     }
 
     // Verify explanations contain actual content
@@ -151,15 +128,11 @@ class StrictEventLoopTester {
       (exp) =>
         typeof exp === "string" &&
         exp.length > 10 &&
-        (exp.includes("microtask") ||
-          exp.includes("macrotask") ||
-          exp.includes("event loop"))
+        (exp.includes("microtask") || exp.includes("macrotask") || exp.includes("event loop")),
     );
 
     if (!hasRealExplanations) {
-      throw new Error(
-        "Explanations must contain actual event loop concepts (microtask, macrotask, etc.)"
-      );
+      throw new Error("Explanations must contain actual event loop concepts (microtask, macrotask, etc.)");
     }
   }
 
@@ -172,45 +145,31 @@ class StrictEventLoopTester {
 
     // Test snippet1 predictions
     if (!Array.isArray(prediction1) || prediction1.length === 0) {
-      throw new Error(
-        "predictExecutionOrder('snippet1') must return non-empty array with actual predictions"
-      );
+      throw new Error("predictExecutionOrder('snippet1') must return non-empty array with actual predictions");
     }
 
     // Check that predictions contain realistic execution steps
-    const hasRealisticPredictions1 = prediction1.some(
-      (pred) => typeof pred === "string" && pred.length > 5
-    );
+    const hasRealisticPredictions1 = prediction1.some((pred) => typeof pred === "string" && pred.length > 5);
 
     if (!hasRealisticPredictions1) {
-      throw new Error(
-        "snippet1 predictions must contain realistic execution order descriptions"
-      );
+      throw new Error("snippet1 predictions must contain realistic execution order descriptions");
     }
 
     // Test snippet2 predictions
     if (!Array.isArray(prediction2) || prediction2.length === 0) {
-      throw new Error(
-        "predictExecutionOrder('snippet2') must return non-empty array with actual predictions"
-      );
+      throw new Error("predictExecutionOrder('snippet2') must return non-empty array with actual predictions");
     }
 
-    const hasRealisticPredictions2 = prediction2.some(
-      (pred) => typeof pred === "string" && pred.length > 5
-    );
+    const hasRealisticPredictions2 = prediction2.some((pred) => typeof pred === "string" && pred.length > 5);
 
     if (!hasRealisticPredictions2) {
-      throw new Error(
-        "snippet2 predictions must contain realistic execution order descriptions"
-      );
+      throw new Error("snippet2 predictions must contain realistic execution order descriptions");
     }
 
     // Test with invalid snippet should still return array (but can be empty)
     const invalidPrediction = predictExecutionOrder("invalid");
     if (!Array.isArray(invalidPrediction)) {
-      throw new Error(
-        "predictExecutionOrder should return array even for invalid snippet"
-      );
+      throw new Error("predictExecutionOrder should return array even for invalid snippet");
     }
   }
 
@@ -231,21 +190,17 @@ class StrictEventLoopTester {
       // If implementation is complete, it should return processed file contents
       if (result.length === 0) {
         throw new Error(
-          "fixRaceCondition must actually process files and return results (currently returns empty array - implementation needed)"
+          "fixRaceCondition must actually process files and return results (currently returns empty array - implementation needed)",
         );
       }
 
       // Check that results contain actual file processing results
       const hasRealResults = result.some(
-        (item) =>
-          typeof item === "string" ||
-          (typeof item === "object" && item !== null)
+        (item) => typeof item === "string" || (typeof item === "object" && item !== null),
       );
 
       if (!hasRealResults) {
-        throw new Error(
-          "fixRaceCondition results must contain actual processed file data"
-        );
+        throw new Error("fixRaceCondition results must contain actual processed file data");
       }
     } finally {
       process.chdir(originalCwd);
@@ -265,28 +220,21 @@ class StrictEventLoopTester {
       // Should return processed user data when files exist
       if (result === null) {
         throw new Error(
-          "fixCallbackHell must return processed user data when files exist (currently returns null - implementation needed)"
+          "fixCallbackHell must return processed user data when files exist (currently returns null - implementation needed)",
         );
       }
 
       if (typeof result !== "object") {
-        throw new Error(
-          "fixCallbackHell must return an object with combined user data"
-        );
+        throw new Error("fixCallbackHell must return an object with combined user data");
       }
 
       // Check that result contains combined data from all three files
-      const hasUserData =
-        result.hasOwnProperty("id") || result.hasOwnProperty("user");
-      const hasPreferences =
-        result.hasOwnProperty("theme") || result.hasOwnProperty("preferences");
-      const hasActivity =
-        result.hasOwnProperty("lastLogin") || result.hasOwnProperty("activity");
+      const hasUserData = result.hasOwnProperty("id") || result.hasOwnProperty("user");
+      const hasPreferences = result.hasOwnProperty("theme") || result.hasOwnProperty("preferences");
+      const hasActivity = result.hasOwnProperty("lastLogin") || result.hasOwnProperty("activity");
 
       if (!hasUserData || !hasPreferences || !hasActivity) {
-        throw new Error(
-          "fixCallbackHell must combine data from user, preferences, and activity files"
-        );
+        throw new Error("fixCallbackHell must combine data from user, preferences, and activity files");
       }
     } finally {
       process.chdir(originalCwd);
@@ -313,25 +261,16 @@ class StrictEventLoopTester {
       console.log = originalLog;
 
       // Should have performed some actual work (logged something other than "not implemented")
-      if (
-        logOutput.includes("not implemented") ||
-        logOutput.trim().length === 0
-      ) {
-        throw new Error(
-          "fixMixedAsync must perform actual async operations (currently shows 'not implemented')"
-        );
+      if (logOutput.includes("not implemented") || logOutput.trim().length === 0) {
+        throw new Error("fixMixedAsync must perform actual async operations (currently shows 'not implemented')");
       }
 
       // Should show evidence of async processing
       const hasAsyncEvidence =
-        logOutput.includes("processing") ||
-        logOutput.includes("completed") ||
-        logOutput.includes("result");
+        logOutput.includes("processing") || logOutput.includes("completed") || logOutput.includes("result");
 
       if (!hasAsyncEvidence) {
-        throw new Error(
-          "fixMixedAsync must show evidence of actual async processing work"
-        );
+        throw new Error("fixMixedAsync must show evidence of actual async processing work");
       }
     } finally {
       process.chdir(originalCwd);
@@ -355,12 +294,9 @@ class StrictEventLoopTester {
       console.log = originalLog;
 
       // Should have demonstrated actual event loop phases
-      if (
-        logOutput.includes("not implemented") ||
-        logOutput.trim().length === 0
-      ) {
+      if (logOutput.includes("not implemented") || logOutput.trim().length === 0) {
         throw new Error(
-          "demonstrateEventLoop must actually demonstrate event loop phases (currently shows 'not implemented')"
+          "demonstrateEventLoop must actually demonstrate event loop phases (currently shows 'not implemented')",
         );
       }
 
@@ -374,7 +310,7 @@ class StrictEventLoopTester {
 
       if (!hasEventLoopTerms) {
         throw new Error(
-          "demonstrateEventLoop must show actual event loop phases (timers, immediate, nextTick, promises)"
+          "demonstrateEventLoop must show actual event loop phases (timers, immediate, nextTick, promises)",
         );
       }
     } finally {
@@ -387,6 +323,7 @@ class StrictEventLoopTester {
    */
   async testCreateTestFiles() {
     const testDir = path.join(this.testDataDir, "created-files");
+    console.log("---------------------------- " + testDir);
     if (!fs.existsSync(testDir)) {
       fs.mkdirSync(testDir, { recursive: true });
     }
@@ -404,24 +341,20 @@ class StrictEventLoopTester {
       const filesAfter = fs.readdirSync(testDir).length;
 
       if (filesAfter <= filesBefore) {
+        console.log(filesAfter + " +++++++++++++++ " + testDir);
         throw new Error(
-          "createTestFiles must actually create test files (no new files detected - implementation needed)"
+          "createTestFiles must actually create test files (no new files detected - implementation needed)",
         );
       }
 
       // Verify at least some expected files were created
       const createdFiles = fs.readdirSync(testDir);
       const hasExpectedFiles = createdFiles.some(
-        (file) =>
-          file.includes("user") ||
-          file.includes("file") ||
-          file.includes("input")
+        (file) => file.includes("user") || file.includes("file") || file.includes("input"),
       );
 
       if (!hasExpectedFiles) {
-        throw new Error(
-          "createTestFiles must create expected test files (user-*.json, file*.txt, etc.)"
-        );
+        throw new Error("createTestFiles must create expected test files (user-*.json, file*.txt, etc.)");
       }
     } finally {
       process.chdir(originalCwd);
@@ -451,25 +384,17 @@ class StrictEventLoopTester {
       }
 
       // Check for enhanced logging features - STRICT requirements
-      const hasBasicBrackets =
-        logOutput.includes("[") && logOutput.includes("]");
+      const hasBasicBrackets = logOutput.includes("[") && logOutput.includes("]");
 
       if (!hasBasicBrackets) {
-        throw new Error(
-          "logWithPhase must provide basic formatting with brackets"
-        );
+        throw new Error("logWithPhase must provide basic formatting with brackets");
       }
 
       // Check for timestamp (should include time/date info)
-      const hasTimestamp =
-        /\d{2}:\d{2}|\d{4}-\d{2}-\d{2}|\d+ms|T\d{2}:|Date|Time/i.test(
-          logOutput
-        );
+      const hasTimestamp = /\d{2}:\d{2}|\d{4}-\d{2}-\d{2}|\d+ms|T\d{2}:|Date|Time/i.test(logOutput);
 
       if (!hasTimestamp) {
-        throw new Error(
-          "logWithPhase must include timestamp information (time, date, or duration)"
-        );
+        throw new Error("logWithPhase must include timestamp information (time, date, or duration)");
       }
 
       // Check for enhanced formatting beyond basic brackets
@@ -485,7 +410,7 @@ class StrictEventLoopTester {
 
       if (!hasEnhancedFormatting) {
         throw new Error(
-          "logWithPhase must provide enhanced formatting beyond basic brackets (timestamps, colors, detailed formatting, etc.)"
+          "logWithPhase must provide enhanced formatting beyond basic brackets (timestamps, colors, detailed formatting, etc.)",
         );
       }
     } finally {
@@ -501,28 +426,19 @@ class StrictEventLoopTester {
     const analysis = analyzeEventLoop();
 
     if (!analysis || typeof analysis !== "object") {
-      throw new Error(
-        "Event loop understanding test requires analyzeEventLoop to return analysis object"
-      );
+      throw new Error("Event loop understanding test requires analyzeEventLoop to return analysis object");
     }
 
     // Check if student's analysis demonstrates understanding
-    if (
-      !Array.isArray(analysis.executionOrder) ||
-      analysis.executionOrder.length === 0
-    ) {
-      throw new Error(
-        "Event loop understanding requires executionOrder analysis (not just Node.js execution)"
-      );
+    if (!Array.isArray(analysis.executionOrder) || analysis.executionOrder.length === 0) {
+      throw new Error("Event loop understanding requires executionOrder analysis (not just Node.js execution)");
     }
 
     // Test prediction capability
     const prediction1 = predictExecutionOrder("snippet1");
 
     if (!Array.isArray(prediction1) || prediction1.length === 0) {
-      throw new Error(
-        "Event loop understanding requires predictExecutionOrder to work for snippet1"
-      );
+      throw new Error("Event loop understanding requires predictExecutionOrder to work for snippet1");
     }
 
     // Check that predictions show understanding of event loop phases
@@ -541,26 +457,20 @@ class StrictEventLoopTester {
 
     if (!showsEventLoopKnowledge) {
       throw new Error(
-        "Event loop understanding must demonstrate knowledge of execution phases (sync, microtask, macrotask, etc.)"
+        "Event loop understanding must demonstrate knowledge of execution phases (sync, microtask, macrotask, etc.)",
       );
     }
 
     // Additional check: verify explanations show understanding
-    if (
-      Array.isArray(analysis.explanations) &&
-      analysis.explanations.length > 0
-    ) {
+    if (Array.isArray(analysis.explanations) && analysis.explanations.length > 0) {
       const explanationText = analysis.explanations.join(" ").toLowerCase();
       const hasDeepUnderstanding =
         explanationText.includes("microtask") &&
-        (explanationText.includes("macrotask") ||
-          explanationText.includes("timer")) &&
+        (explanationText.includes("macrotask") || explanationText.includes("timer")) &&
         explanationText.length > 50; // Should have substantial explanations
 
       if (!hasDeepUnderstanding) {
-        throw new Error(
-          "Event loop explanations must demonstrate deep understanding of microtasks vs macrotasks"
-        );
+        throw new Error("Event loop explanations must demonstrate deep understanding of microtasks vs macrotasks");
       }
     }
 
@@ -572,46 +482,25 @@ class StrictEventLoopTester {
    */
   async runAllTests() {
     console.log("🚀 Starting STRICT Event Loop & Async Debugging Tests...\n");
-    console.log(
-      "⚠️  These tests require actual implementation - they will fail with TODO stubs!\n"
-    );
+    console.log("⚠️  These tests require actual implementation - they will fail with TODO stubs!\n");
 
     await this.setupTestEnvironment();
 
     try {
-      await this.runTest(
-        "Event Loop: analyzeEventLoop must analyze actual event loop",
-        () => this.testAnalyzeEventLoop()
+      await this.runTest("Event Loop: analyzeEventLoop must analyze actual event loop", () =>
+        this.testAnalyzeEventLoop(),
       );
-      await this.runTest(
-        "Event Loop: predictExecutionOrder must provide real predictions",
-        () => this.testPredictExecutionOrder()
+      await this.runTest("Event Loop: predictExecutionOrder must provide real predictions", () =>
+        this.testPredictExecutionOrder(),
       );
-      await this.runTest("Async Fix: fixRaceCondition must process files", () =>
-        this.testFixRaceCondition()
-      );
-      await this.runTest(
-        "Async Fix: fixCallbackHell must combine user data",
-        () => this.testFixCallbackHell()
-      );
-      await this.runTest(
-        "Async Fix: fixMixedAsync must perform async work",
-        () => this.testFixMixedAsync()
-      );
-      await this.runTest(
-        "Demo: demonstrateEventLoop must show actual phases",
-        () => this.testDemonstrateEventLoop()
-      );
-      await this.runTest(
-        "Utility: createTestFiles must create actual files",
-        () => this.testCreateTestFiles()
-      );
-      await this.runTest("Utility: logWithPhase must enhance logging", () =>
-        this.testLogWithPhase()
-      );
-      await this.runTest(
-        "Understanding: Event loop phases execution order",
-        () => this.testEventLoopPhaseUnderstanding()
+      await this.runTest("Async Fix: fixRaceCondition must process files", () => this.testFixRaceCondition());
+      await this.runTest("Async Fix: fixCallbackHell must combine user data", () => this.testFixCallbackHell());
+      await this.runTest("Async Fix: fixMixedAsync must perform async work", () => this.testFixMixedAsync());
+      await this.runTest("Demo: demonstrateEventLoop must show actual phases", () => this.testDemonstrateEventLoop());
+      await this.runTest("Utility: createTestFiles must create actual files", () => this.testCreateTestFiles());
+      await this.runTest("Utility: logWithPhase must enhance logging", () => this.testLogWithPhase());
+      await this.runTest("Understanding: Event loop phases execution order", () =>
+        this.testEventLoopPhaseUnderstanding(),
       );
 
       this.printResults();
@@ -632,32 +521,22 @@ class StrictEventLoopTester {
 
     console.log(`✅ Passed: ${passed}`);
     console.log(`❌ Failed: ${failed}`);
-    console.log(
-      `📈 Success Rate: ${Math.round(
-        (passed / this.testResults.length) * 100
-      )}%`
-    );
+    console.log(`📈 Success Rate: ${Math.round((passed / this.testResults.length) * 100)}%`);
 
     if (failed > 0) {
       console.log("\n❌ Failed Tests (Implementation Required):");
-      this.testResults
-        .filter((r) => r.status === "FAIL")
-        .forEach((r) => console.log(`  - ${r.name}:\n    ${r.error}`));
+      this.testResults.filter((r) => r.status === "FAIL").forEach((r) => console.log(`  - ${r.name}:\n    ${r.error}`));
 
       console.log("\n💡 Next Steps:");
       console.log("   1. Replace TODO comments with actual implementation");
-      console.log(
-        "   2. Implement each function according to the task requirements"
-      );
+      console.log("   2. Implement each function according to the task requirements");
       console.log("   3. Run tests again to verify your implementation");
       console.log("   4. Use the basic test file for educational guidance");
     }
 
     if (failed === 0) {
       console.log("\n🎉 All STRICT tests passed!");
-      console.log(
-        "🌟 Excellent! Your Event Loop & Async Debugging implementation is fully working!"
-      );
+      console.log("🌟 Excellent! Your Event Loop & Async Debugging implementation is fully working!");
       console.log("\n💡 Advanced challenges:");
       console.log("   - Add performance monitoring to event loop analysis");
       console.log("   - Create visual timeline of async operations");
@@ -665,12 +544,8 @@ class StrictEventLoopTester {
       console.log("   - Add memory usage tracking for async operations");
     } else {
       console.log("\n🔧 Keep working on your implementation!");
-      console.log(
-        "💭 Remember: The basic test file (task-03-test.js) provides guidance"
-      );
-      console.log(
-        "⚡ This strict test validates that your code actually works"
-      );
+      console.log("💭 Remember: The basic test file (task-03-test.js) provides guidance");
+      console.log("⚡ This strict test validates that your code actually works");
     }
   }
 }
@@ -684,12 +559,8 @@ async function runStrictTests() {
     await tester.runAllTests();
   } catch (error) {
     console.error("❌ Strict test setup failed:", error.message);
-    console.log(
-      "\n💡 Make sure you have implemented all required functionality in task-03.js"
-    );
-    console.log(
-      "🔍 These tests require actual working code, not just TODO comments"
-    );
+    console.log("\n💡 Make sure you have implemented all required functionality in task-03.js");
+    console.log("🔍 These tests require actual working code, not just TODO comments");
   }
 }
 
