@@ -2,6 +2,8 @@ const fs = require("fs/promises");
 const fsCallback = require("fs");
 const util = require("util");
 const path = require("path");
+const readline = require("node:readline");
+const { match } = require("node:assert");
 
 /**
  * Event Loop Analysis and Async Debugging
@@ -301,6 +303,62 @@ function logWithPhase(message, phase = "unknown") {
   return `[${phase}] ${message} - ${info} ${now.toISOString()}`;
 }
 
+async function visualMacrotask(event, microtasks = 0) {
+  let output = `[${event.phase}]`;
+  let color = event.status ? "yellow" : "gray";
+  for (let a = 0; a < microtasks; a++) output += " [MICROTASK]";
+  for (let a = 0; a < event.macrotasks; a++) output += " -Macrotask-";
+  console.log(util.styleText(color, output));
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function visualDiagramEventLoop({ cycles = 100, delayMs = 300 } = {}) {
+  const eventArray = [
+    { status: true, phase: "Sync code", macrotasks: 2 },
+    { status: false, phase: "Timers", macrotasks: 1 },
+    { status: false, phase: "Pending", macrotasks: 0 },
+    { status: false, phase: "Idle", macrotasks: 0 },
+    { status: false, phase: "Poll", macrotasks: 2 },
+    { status: false, phase: "Check", macrotasks: 4 },
+    { status: false, phase: "Close", macrotasks: 2 },
+  ];
+
+  let activeIndex = 0;
+  let microtaskCounter = 2;
+
+  for (let step = 0; step < cycles; step++) {
+    const current = eventArray[activeIndex];
+
+    if (microtaskCounter > 0) {
+      microtaskCounter--;
+    } else if (current.macrotasks > 0) {
+      current.macrotasks--;
+      const newMacrotask = (Math.random() * 100).toFixed() % (eventArray.length - 1);
+      if (newMacrotask != current && newMacrotask !== 0 && newMacrotask !== 2 && newMacrotask !== 3) {
+        eventArray[newMacrotask].macrotasks++;
+      }
+    } else {
+      current.status = false;
+      activeIndex = activeIndex + 1 < eventArray.length ? activeIndex + 1 : 1;
+      eventArray[activeIndex].status = true;
+      microtaskCounter = (Math.random() * 100).toFixed() % 4;
+    }
+
+    for (let a = 0; a < eventArray.length; a++) {
+      const isCurrent = a === activeIndex;
+      await visualMacrotask(eventArray[a], isCurrent ? microtaskCounter : 0);
+    }
+
+    await sleep(delayMs);
+
+    if (step < cycles - 1 && process.stdout.isTTY) {
+      readline.cursorTo(process.stdout, 0);
+      readline.moveCursor(process.stdout, 0, -eventArray.length);
+      readline.clearScreenDown(process.stdout);
+    }
+  }
+}
 // Export functions and data
 module.exports = {
   analyzeEventLoop,
@@ -350,3 +408,5 @@ if (isReadyToTest) {
 
   runExamples();
 }
+
+//visualDiagramEventLoop();

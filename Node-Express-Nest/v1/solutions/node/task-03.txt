@@ -23,6 +23,8 @@ TASK 03: Event Loop Analysis & Async Debugging
     "createTestFiles()" creates the test directory and sample JSON and text files.
     "logWithPhase(message, phase)" helps to print colored phase logs with phase name,
      timestamps and phase explanations.
+    "visualDiagramEventLoop()" and visualMacrotask() implements visual diagram 
+    of event loop phases with dynamic visualisation.
 
 - How to run
     Put "task-03.js" in your working directory;
