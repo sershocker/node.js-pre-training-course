@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task-04.js</title>
+  </head>
+  <body>
+    <button id="getData">Get list of todo</button>
+    <ul id="todoList"></ul>
+    <input id="todoTitle" type="text" placeholder="Title" />
+    <input id="todoDescription" type="text" placeholder="Description" />
+    <label>
+      <input id="todoCompleted" type="checkbox" />
+      Completed
+    </label>
+    <button id="createTodoBtn" type="button">Create</button>
+  </body>
+  <script>
+    const getDataBtn = document.getElementById("getData");
+    const todoList = document.getElementById("todoList");
+    const todoTitleInput = document.getElementById("todoTitle");
+    const todoDescriptionInput = document.getElementById("todoDescription");
+    const todoCompletedInput = document.getElementById("todoCompleted");
+    const createTodoBtn = document.getElementById("createTodoBtn");
+
+    let editingId = null;
+    let currentTodos = [];
+
+    getDataBtn.addEventListener("click", async () => {
+      todoList.innerHTML = "";
+      const todoData = await getData();
+      currentTodos = Array.isArray(todoData?.data) ? todoData.data : [];
+
+      for (const todo of currentTodos) {
+        const delButton = document.createElement("button");
+        delButton.textContent = "Delete";
+        delButton.type = "button";
+        delButton.className = "del-button";
+
+        const updButton = document.createElement("button");
+        updButton.textContent = "Update";
+        updButton.type = "button";
+        updButton.className = "upd-button";
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = `${todo.title} ${todo.description} ${todo.completed ? "Completed" : "Pending"} `;
+
+        const li = document.createElement("li");
+        li.id = todo.id;
+        li.append(textSpan, updButton, delButton);
+        todoList.append(li);
+      }
+    });
+
+    createTodoBtn.addEventListener("click", async () => {
+      const payload = {
+        title: todoTitleInput.value,
+        description: todoDescriptionInput.value,
+        completed: todoCompletedInput.checked,
+      };
+
+      if (editingId !== null) {
+        const updated = await updateTodo(editingId, payload);
+        if (updated) {
+          editingId = null;
+          createTodoBtn.textContent = "Create";
+          todoTitleInput.value = "";
+          todoDescriptionInput.value = "";
+          todoCompletedInput.checked = false;
+          getDataBtn.click();
+        }
+        return;
+      }
+
+      const created = await createTodo(payload);
+      if (created) {
+        todoTitleInput.value = "";
+        todoDescriptionInput.value = "";
+        todoCompletedInput.checked = false;
+        getDataBtn.click();
+      }
+    });
+
+    todoList.addEventListener("click", async (event) => {
+      if (event.target.classList.contains("del-button")) {
+        const li = event.target.closest("li");
+        const id = li?.id;
+        if (!id) return;
+
+        const deleted = await deleteTodo(id);
+        if (deleted) {
+          if (String(editingId) === String(id)) {
+            editingId = null;
+            createTodoBtn.textContent = "Create";
+            todoTitleInput.value = "";
+            todoDescriptionInput.value = "";
+            todoCompletedInput.checked = false;
+          }
+          getDataBtn.click();
+        }
+        return;
+      }
+
+      if (event.target.classList.contains("upd-button")) {
+        const li = event.target.closest("li");
+        const id = li?.id;
+        const todo = currentTodos.find((item) => String(item.id) === String(id));
+        if (!todo) return;
+
+        editingId = todo.id;
+        todoTitleInput.value = todo.title ?? "";
+        todoDescriptionInput.value = todo.description ?? "";
+        todoCompletedInput.checked = Boolean(todo.completed);
+        createTodoBtn.textContent = "Save";
+      }
+    });
+
+    async function getData() {
+      try {
+        const response = await fetch("/todos");
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("List of tasks", data);
+        return data;
+      } catch (error) {
+        console.error("Loading failed:", error);
+        return { data: [] };
+      }
+    }
+
+    async function createTodo(todoData) {
+      try {
+        const response = await fetch("/todos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(todoData),
+        });
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error("Creating failed:", error);
+        return null;
+      }
+    }
+
+    async function updateTodo(id, todoData) {
+      try {
+        const response = await fetch(`/todos/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(todoData),
+        });
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error("Updating failed:", error);
+        return null;
+      }
+    }
+
+    async function deleteTodo(id) {
+      try {
+        const response = await fetch(`/todos/${id}`, {
+          method: "DELETE",
+        });
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+        return true;
+      } catch (error) {
+        console.error("Deleting failed:", error);
+        return false;
+      }
+    }
+  </script>
+</html>
