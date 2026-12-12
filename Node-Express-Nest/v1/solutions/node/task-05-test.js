@@ -4,7 +4,7 @@
  * Run: node task-05-test.js
  */
 const assert = require("assert");
-const { TodoServer } = require("./task-051");
+const { TodoServer } = require("./task-05");
 
 async function httpJson(method, url, body) {
   const opts = {
@@ -48,10 +48,7 @@ async function run() {
   assert.equal(res.status, 201);
   assert.equal(res.json.success, true);
   const id = res.json.data.id;
-  assert.ok(
-    captured.created && captured.created.todo.id === id,
-    "todoCreated event not captured"
-  );
+  assert.ok(captured.created && captured.created.todo.id === id, "todoCreated event not captured");
 
   // 2) list
   res = await httpJson("GET", `${base}/todos`);
@@ -61,10 +58,7 @@ async function run() {
   // 3) view
   res = await httpJson("GET", `${base}/todos/${id}`);
   assert.equal(res.status, 200);
-  assert.ok(
-    captured.viewed && captured.viewed.todo.id === id,
-    "todoViewed event not captured"
-  );
+  assert.ok(captured.viewed && captured.viewed.todo.id === id, "todoViewed event not captured");
 
   // 4) update
   res = await httpJson("PUT", `${base}/todos/${id}`, {
@@ -74,10 +68,8 @@ async function run() {
   assert.equal(res.status, 200);
   assert.equal(res.json.data.completed, true);
   assert.ok(
-    captured.updated &&
-      Array.isArray(captured.updated.changes) &&
-      captured.updated.changes.length >= 1,
-    "todoUpdated event missing changes"
+    captured.updated && Array.isArray(captured.updated.changes) && captured.updated.changes.length >= 1,
+    "todoUpdated event missing changes",
   );
 
   // 5) invalid json
@@ -98,10 +90,7 @@ async function run() {
   // 7) delete
   res = await httpJson("DELETE", `${base}/todos/${id}`);
   assert.equal(res.status, 200);
-  assert.ok(
-    captured.deleted && captured.deleted.todo.id === id,
-    "todoDeleted event not captured"
-  );
+  assert.ok(captured.deleted && captured.deleted.todo.id === id, "todoDeleted event not captured");
 
   // 8) analytics
   res = await httpJson("GET", `${base}/analytics`);

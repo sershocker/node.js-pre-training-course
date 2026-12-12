@@ -1,0 +1,45 @@
+TASK 05: Event-Driven ToDo Server with Logging & Analytics
+
+- Event system description
+Event system implements in TodoServer and inherits from EvenEmitter class.
+Events array keep 100 last events. Every event is called by `this.emit` method.
+Events handles CRUD operations and errors.
+
+- Analytics and logging implementation
+Logging implemented by ConsoleLogger class and logs CRUD operation and errors to console.
+Analytics implemented by AnalyticsTracker class. Tracker keeps totalCreated,
+totalUpdated, totalDeleted totalViews, errors counters and dailyStats object with
+daily statistic. Class has methods for tracker activation.
+
+
+- How to run
+Put "task-05.js" in your working directory;
+    Start file from terminal: node .\task-05.js
+    Script starts server at http://localhost:3000 (check the port every time, because 
+    it can change).
+    
+
+
+
+- Test endpoints
+Use terminal or cmd for tests.
+
+Create: 
+    curl.exe -X POST http://localhost:3000/todos -H "Content-Type: application/json" 
+    -d '{"title":"Test todo","description":"Test text"}'
+Update:
+    curl.exe -X PUT http://localhost:3000/todos/1 -H "Content-Type: 
+    application/json" -d '{"completed":true}'
+Delete: 
+    curl.exe -X DELETE http://localhost:3000/todos/1
+Get list: 
+    curl.exe http://localhost:3000/todos
+Get item: 
+    curl.exe http://localhost:3000/todos/1
+Analytics:
+    curl.exe http://localhost:3000/analytics
+Events: 
+    curl.exe http://localhost:3000/events?last=5
+
+
+

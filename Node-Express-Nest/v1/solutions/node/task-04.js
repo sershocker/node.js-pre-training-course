@@ -486,7 +486,6 @@ class TodoServer {
    * @returns {number} Todo index or -1 if not found
    */
   findTodoIndexById(id) {
-    d;
     if (typeof id === "number") {
       if (id > 0) {
         return this.todos.findIndex((todo) => todo.id === id);
