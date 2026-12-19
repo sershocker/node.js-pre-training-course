@@ -13,17 +13,18 @@ node.js-pre-training-practice/
 │   └── react-todo-app/      # Complete React application with TypeScript
 │       ├── src/solutions/   # React component implementations
 │       ├── tasks/           # React task descriptions
-│       └── tests/           # React component tests
+│       └── src/__tests__/   # React component tests
 ├── Node-Express-Nest/       # Backend development
-│   ├── tasks/               # Node.js Express.js and NestJS tasks
-│   │    └── node/           # Node.js specific tasks
-│   │    ├── express/        # Express.js tasks
-│   │    └── nest/           # NestJS tasks
-│   └── solutions/           # Backend implementations
-│        └── node/           # Node.js specific solutions
-│        ├── express/        # Express.js solutions
-│        └── nest/           # NestJS solutions
-├── DB-NoSQL/               # Database queries
+│   └── v1/
+│       ├── tasks/           # Node.js, Express.js and NestJS tasks
+│       │    ├── node/       # Node.js specific tasks
+│       │    ├── express/    # Express.js tasks
+│       │    └── nest/       # NestJS tasks
+│       └── solutions/       # Backend implementations
+│            ├── node/       # Node.js specific solutions
+│            ├── express/    # Express.js solutions
+│            └── nest/       # NestJS solutions
+├── DB/                     # Database queries
 │   ├── tasks/               # SQL and MongoDB tasks
 │   └── solutions/           # Database solutions
 ├── Docker-Git/             # DevOps and version control
@@ -35,24 +36,29 @@ node.js-pre-training-practice/
 ## Recommended Learning Order
 
 1. **JS-TS**: Start with JavaScript/TypeScript fundamentals
+
    - Basic data structures, functions, and ToDo logic
    - Complete all 10 tasks in `JS-TS/tasks/`
 
 2. **React-CSS**: Build the frontend application
+
    - Navigate to `React-CSS/react-todo-app/`
    - Complete React component tasks with TypeScript
    - Run `npm start` to see your components in action
    - Run `npm test` to test your implementations
 
 3. **Node-Express-Nest**: Backend development
+
+   - Node.js tasks for core runtime concepts (events, streams, HTTP)
    - Express.js tasks for API endpoints
    - NestJS tasks for advanced backend patterns
-   - Complete all 10 tasks in `Node-Express-Nest/tasks/`
+   - Complete all 15 tasks (5 node + 5 express + 5 nest) in `Node-Express-Nest/v1/tasks/`
 
-4. **DB-NoSQL**: Database operations
+4. **DB**: Database operations
+
    - SQL queries for relational databases
    - MongoDB operations for NoSQL
-   - Complete all 10 tasks in `DB-NoSQL/tasks/`
+   - Complete all 10 tasks in `DB/tasks/`
 
 5. **Docker-Git**: DevOps and deployment
    - Containerization with Docker
@@ -70,7 +76,6 @@ npm test
 # Test specific topics
 npm run test:js-ts
 npm run test:docker-git
-npm run test:db-nosql
 ```
 
 ### React Application Tests
