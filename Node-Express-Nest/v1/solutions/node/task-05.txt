@@ -16,7 +16,7 @@ daily statistic. Class has methods for tracker activation.
 Put "task-05.js" in your working directory;
     Start file from terminal: node .\task-05.js
     Script starts server at http://localhost:3000 (check the port every time, because 
-    it can change).
+    it can changes).
     
 
 
