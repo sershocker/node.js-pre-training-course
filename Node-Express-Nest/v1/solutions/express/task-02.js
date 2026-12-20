@@ -1,36 +1,92 @@
 const express = require("express");
 
-/**
- * Task 02: Params and Queries Challenge with Validation
- * GET /users/:id?active=true|false
- */
+const roles = ["admin", "member", "guest"];
 
-/**
- * Validation middleware for GET /users/:id
- * Validates req.params.id (must be a positive integer) and
- * req.query.active (must be exactly "true" or "false").
- */
+function validateQueryEnum(field, rangeArray, isRequired = true) {
+  const error = `${field} must be '${rangeArray.join(`' or '`)}'`;
+
+  return (req, res, next) => {
+    const value = req.query?.[field];
+
+    if (value === undefined) {
+      if (!isRequired) {
+        req.validated = { ...(req.validated || {}), [field]: null };
+        return next();
+      }
+      return res.status(400).json({ success: false, error });
+    }
+
+    if (typeof value !== "string" || !rangeArray.includes(value)) {
+      return res.status(400).json({ success: false, error });
+    }
+
+    req.validated = {
+      ...(req.validated || {}),
+      [field]: value,
+    };
+
+    next();
+  };
+}
+
 function validateUserParams(req, res, next) {
-  // TODO: Implement validation
-  // 1. Check req.params.id against a numeric pattern, e.g. /^\d+$/
-  //    - If invalid, respond 400 with
-  //      { success: false, error: "id must be a positive number" }
-  //      and do NOT call next()
-  // 2. Check req.query.active
-  //    - If missing or not exactly "true"/"false", respond 400 with
-  //      { success: false, error: "active must be 'true' or 'false'" }
-  //      and do NOT call next()
-  // 3. If both checks pass, attach parsed values for the route handler:
-  //      req.validated = {
-  //        id: Number(req.params.id),
-  //        active: req.query.active === "true",
-  //      };
-  // 4. Call next()
+  if (!/^\d+$/.test(req.params.id)) {
+    res.status(400).json({ success: false, error: "id must be a positive number" });
+    return;
+  }
 
-  console.log("validateUserParams not implemented yet");
-  res
-    .status(501)
-    .json({ success: false, error: "Validation not implemented yet" });
+  const checkActive = validateQueryEnum("active", ["true", "false"]);
+  const checkRole = validateQueryEnum("role", roles, false);
+
+  checkActive(req, res, () => {
+    if (res.headersSent) return;
+
+    checkRole(req, res, () => {
+      if (res.headersSent) return;
+
+      req.validated = {
+        ...req.validated,
+        id: Number(req.params.id),
+        active: req.validated.active === "true",
+      };
+      next();
+    });
+  });
+}
+
+function validateUserParamsWithErrorsArray(req, res, next) {
+  const errors = [];
+  if (!/^\d+$/.test(req.params.id)) {
+    errors.push("id must be a positive number");
+  }
+  if (!["true", "false"].includes(req.query.active)) {
+    errors.push("active must be 'true' or 'false'");
+  }
+  if (errors.length !== 0) {
+    res.status(400).json({ success: false, error: JSON.stringify(errors) });
+  } else {
+    req.validated = {
+      id: Number(req.params.id),
+      active: req.query.active === "true",
+    };
+    next();
+  }
+}
+
+function validateUsersPageLimit(req, res, next) {
+  if (!/^\d+$/.test(req.query.page)) {
+    res.status(400).json({ success: false, error: "page must be a positive number" });
+    return;
+  }
+  if (!/^\d+$/.test(req.query.limit)) {
+    res.status(400).json({ success: false, error: "limit must be a positive number" });
+    return;
+  }
+  req.validated = {
+    page: Number(req.query.page),
+    limit: Number(req.query.limit),
+  };
+  next();
 }
 
 /**
@@ -41,17 +97,24 @@ function createApp() {
   const app = express();
 
   app.get("/users/:id", validateUserParams, (req, res) => {
-    // TODO: Implement the route handler
-    // 1. Read req.validated.id and req.validated.active (set by the
-    //    validation middleware)
-    // 2. Build a message: `User ${id} is active` or `User ${id} is inactive`
-    // 3. Respond 200 with
-    //    { success: true, data: { id, active }, message }
+    const data = {
+      id: req.validated.id,
+      active: req.validated.active,
+      role: req.validated.role,
+    };
+    const message = `User ${data.id} is ${data.active ? `active` : `inactive`}${data.role ? ` role is ${data.role}` : ""}`;
 
-    console.log("GET /users/:id not implemented yet");
-    res
-      .status(501)
-      .json({ success: false, error: "GET /users/:id not implemented yet" });
+    res.json({ success: true, data, message });
+  });
+  //'users?page=2&limit=50'
+  app.get("/users/", validateUsersPageLimit, (req, res) => {
+    const data = {
+      page: req.validated.page,
+      limit: req.validated.limit,
+    };
+    const message = `Users page is ${data.page}, limit is ${data.limit}`;
+
+    res.json({ success: true, data, message });
   });
 
   return app;
